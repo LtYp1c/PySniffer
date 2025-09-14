@@ -1,6 +1,5 @@
 import scapy.all as scapy
 from scapy.arch.windows import get_windows_if_list
-import sys
 import platform
 
 def list_interfaces():

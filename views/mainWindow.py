@@ -182,3 +182,7 @@ class Ui_MainWindow(object):
         self.label_4.setText(QCoreApplication.translate("MainWindow", u"\u5df2\u89e3\u6790", None))
     # retranslateUi
 
+    def show_ifaces_list(self, iface_list):
+        for item in iface_list:
+            self.ifaceComboBox.addItem(item['name'])
+            

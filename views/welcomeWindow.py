@@ -36,7 +36,7 @@ class Ui_slctIfaceForm(object):
         self.label_2 = QLabel(slctIfaceForm)
         self.label_2.setObjectName(u"label_2")
         self.label_2.setMinimumSize(QSize(100, 0))
-        font = QFont()
+        font = QFont("MiSans")
         font.setPointSize(15)
         self.label_2.setFont(font)
 
@@ -54,7 +54,7 @@ class Ui_slctIfaceForm(object):
         self.label = QLabel(slctIfaceForm)
         self.label.setObjectName(u"label")
         self.label.setMinimumSize(QSize(0, 30))
-        font1 = QFont()
+        font1 = QFont("MiSans")
         font1.setPointSize(15)
         font1.setBold(False)
         font1.setKerning(True)
@@ -96,3 +96,16 @@ class Ui_slctIfaceForm(object):
         ___qtreewidgetitem.setText(0, QCoreApplication.translate("slctIfaceForm", u"\u7f51\u5361\u540d", None));
     # retranslateUi
 
+    # 将接口列表显示再QTreeWidget中
+    def show_ifaces_list(self, iface_list):
+        for iface in iface_list:
+            item = QTreeWidgetItem(self.treeWidget)
+            item.setText(0, iface['name'])
+            item.setText(1, iface['description'])
+            item.setFont(0, QFont("MiSans", 15))
+            item.setFont(1, QFont("MiSans", 15))
+            self.treeWidget.addTopLevelItem(item)
+
+    # def on_item_double_clicked(self, item, column):
+    #     print(f"View:双击了 {item.text(0)}")
+    #     self.treeWidget.window().close()

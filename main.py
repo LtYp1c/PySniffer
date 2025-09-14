@@ -5,7 +5,10 @@
 网络数据包抓取与分析程序主入口
 """
 
-from models.sniffer import main
+from controllers.app_controller import AppController
 
 if __name__ == "__main__":
-    main()
+    # 创建应用控制器并运行
+    controller = AppController()
+    exit_code = controller.run()
+    exit(exit_code)
