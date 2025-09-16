@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QHBoxLayout, QHeaderView
     QLabel, QLineEdit, QMainWindow, QPlainTextEdit,
     QPushButton, QSizePolicy, QSpacerItem, QStatusBar,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
+import time
 
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
@@ -109,6 +110,7 @@ class Ui_MainWindow(object):
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.packetListTreeWidget.sizePolicy().hasHeightForWidth())
         self.packetListTreeWidget.setSizePolicy(sizePolicy)
+        self.packetListTreeWidget.setUniformRowHeights(True)  # 同一行高
 
         self.verticalLayout_4.addWidget(self.packetListTreeWidget)
 
@@ -185,4 +187,93 @@ class Ui_MainWindow(object):
     def show_ifaces_list(self, iface_list):
         for item in iface_list:
             self.ifaceComboBox.addItem(item['name'])
+
+    def add_packets_to_list(self, packets):
+        """
+        批量将数据包添加到packetListTreeWidget中
+        """
+        # 获取当前总的数据包数量，用于正确的编号
+        current_total_count = self.packetListTreeWidget.topLevelItemCount()
+        
+        # 确保在主线程中执行UI更新
+        items = []
+        
+        for i, packet in enumerate(packets):
+            # 创建一个新的TreeWidgetItem
+            item = QTreeWidgetItem()
             
+            # 设置序号（使用全局计数而非局部计数）
+            item.setText(0, str(current_total_count + i + 1))
+            
+            # 设置时间
+            dt = time.localtime(packet.time)
+            ms = int((packet.time - int(packet.time)) * 1000)
+            item.setText(1, f"{time.strftime('%H:%M:%S', dt)}.{ms:03d}")
+            
+            # 提取源地址、目标地址和协议
+            src = "N/A"
+            dst = "N/A"
+            protocol = "N/A"
+            length = str(len(packet))
+            info = packet.summary()
+            
+            if 'IP' in packet:
+                ip = packet['IP']
+                src = ip.src
+                dst = ip.dst
+                protocol = ip.proto
+                
+                # 转换协议号为名称
+                proto_map = {1: 'ICMP', 6: 'TCP', 17: 'UDP'}
+                protocol = proto_map.get(protocol, str(protocol))
+                
+                if 'TCP' in packet:
+                    protocol = 'TCP'
+                    tcp = packet['TCP']
+                    src += f":{tcp.sport}"
+                    dst += f":{tcp.dport}"
+                elif 'UDP' in packet:
+                    protocol = 'UDP'
+                    udp = packet['UDP']
+                    src += f":{udp.sport}"
+                    dst += f":{udp.dport}"
+                elif protocol == 'ICMP':
+                    protocol = 'ICMP'
+            
+            # 设置源地址
+            item.setText(2, src)
+            
+            # 设置目标地址
+            item.setText(3, dst)
+            
+            # 设置协议
+            item.setText(4, protocol)
+            
+            # 设置长度
+            item.setText(5, length)
+            
+            # 设置信息
+            item.setText(6, info)
+            
+            items.append(item)
+        
+        # 批量添加项目
+        if items:  # 只有在有项目时才添加
+            self.packetListTreeWidget.addTopLevelItems(items)
+        
+        # 限制总的数据包数量，避免内存占用过高
+        while self.packetListTreeWidget.topLevelItemCount() > 10000:
+            self.packetListTreeWidget.takeTopLevelItem(0)
+        
+        # 滚动到最新项目，仅在用户接近底部时滚动
+        if items:
+            scrollbar = self.packetListTreeWidget.verticalScrollBar()
+            # 只有在用户接近底部时才自动滚动
+            if scrollbar.value() >= scrollbar.maximum() - 50:
+                self.packetListTreeWidget.scrollToItem(items[-1])
+
+    def clear_packets_list(self):
+        """
+        清空数据包列表
+        """
+        self.packetListTreeWidget.clear()
