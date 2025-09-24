@@ -491,7 +491,7 @@ class Ui_MainWindow(object):
 
     def _item_matches_filter(self, item, filter_text):
         """
-        检查项目是否匹配过滤器
+        检查项目是否匹配显示过滤器
         """
         # 检查所有列是否包含过滤文本
         for column in range(item.columnCount()):

@@ -55,6 +55,7 @@ class PacketCaptureWorker(QObject):
                                 pass
                         
                     self.packet_buffer.clear()
+            # 抓包函数
             while not (self.stop_event and self.stop_event.is_set()):
                 scapy.sniff(
                     iface=self.interface,

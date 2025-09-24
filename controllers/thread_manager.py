@@ -3,6 +3,9 @@ from models.capture_packets import PacketCaptureWorker
 import threading
 
 class PacketCaptureThreadManager:
+    """
+    创建、启动与停止抓包线程
+    """
     def __init__(self):
         self._thread = None
         self._worker = None
@@ -28,11 +31,7 @@ class PacketCaptureThreadManager:
         self._worker.capture_finished.connect(self._thread.quit)
         self._worker.capture_finished.connect(self._worker.deleteLater)
         self._thread.finished.connect(self._thread.deleteLater)
-
-        # if on_thread_finished:
-        #     print("连接线程完成信号...")
-        #     self._thread.finished.connect(on_thread_finished)
-
+        
         # 启动线程
         self._thread.start()
 
