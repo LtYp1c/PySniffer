@@ -72,24 +72,6 @@ class AppController:
         self.main_ui.startPushButton.setEnabled(False)
 
         return self.main_window
-
-    def on_main_window_closed(self, event):
-        """
-        主窗口关闭事件处理
-        """
-        """
-        !已停用
-        """
-        print("主窗口正在关闭...")
-        # 停止抓包
-        self.stop_capture()
-        # 停止所有定时器
-        if self.ui_update_timer.isActive():
-            self.ui_update_timer.stop()
-        if self.queue_process_timer.isActive():
-            self.queue_process_timer.stop()
-        # 接受关闭事件
-        event.accept()
     
     def setup_welcome_connections(self):
         """
@@ -236,7 +218,7 @@ class AppController:
             
             # 如果待处理缓冲区过大，移除旧数据包
             if len(self.pending_packets) > 5000:
-                print("待处理缓冲区过大，已移除")
+                print("待处理缓冲区过大，已移除旧数据包")
                 removed_count = len(self.pending_packets) - 5000
                 self.pending_packets = self.pending_packets[-5000:]
                 self.total_captured_count -= removed_count  # 修正总捕获计数
